@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Разные Зёрна — меню</title>
+    <title>Разные Зёрна — Кейтеринг</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.ico" />
     <!-- Telegram Web App is loaded asynchronously -->
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -11,10 +12,17 @@
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand-block">
-          <p class="eyebrow">Кафе</p>
-          <h1>Разные Зёрна</h1>
-          <p class="subtitle">Меню кафе и удобное оформление заказа</p>
-        </div>
+  <h1>
+    <img
+      class="brand-logo"
+      src="/img/catering/brand/logo.svg"
+      alt="Разные Зёрна — инклюзивное кафе"
+      width="190"
+      height="50"
+    />
+  </h1>
+  <p class="subtitle">Кейтеринг</p>
+</div>
 
         <button class="cart-toggle" id="cartToggle" type="button">
           Корзина <span id="cartCount">0</span>
@@ -25,13 +33,39 @@
     <main class="page">
       <div class="container layout">
         <section class="content">
+          
           <section class="hero-card">
-            <h2>Выберите блюда из меню</h2>
-            <p>
-              Соберите заказ, проверьте корзину и отправьте заявку удобным
-              способом.
-            </p>
-          </section>
+  <div class="hero-content">
+    <span class="hero-eyebrow">
+      Инклюзивный кейтеринг
+    </span>
+
+    <h2>Еда, которая объединяет людей</h2>
+
+    <p class="hero-description">
+      Для корпоративных событий, семейных праздников
+      и тёплых встреч.
+    </p>
+
+    <a class="hero-cta" href="#categories">
+      Собрать меню <span aria-hidden="true">↓</span>
+    </a>
+
+    <p class="hero-mission">
+      Вкусная еда с социальной миссией
+    </p>
+  </div>
+
+  <div class="hero-visual">
+    <img
+      src="/img/catering/brand/hero.webp"
+      alt="Фуршет от кафе Разные Зёрна"
+      width="1200"
+      height="675"
+      fetchpriority="high"
+    />
+  </div>
+</section>
 
           <!-- Анкета мероприятия -->
           <details class="event-section" id="eventSection" open>
@@ -85,8 +119,8 @@
             </div>
           </details>
           <!-- Конец анкеты мероприятия -->
-          <section class="categories-section">
-            <h2>Категории</h2>
+         <section class="categories-section" id="categories">
+  <h2>Меню кейтеринга</h2>
             <div class="categories-list" id="categoriesList">
               <!-- категории подставляются из app.js -->
             </div>
@@ -105,20 +139,22 @@
         </section>
 
         <aside class="cart-panel" id="cartPanel">
-          <button
-            class="cart-panel__close"
-            id="closeCartBtn"
-            type="button"
-            aria-label="Закрыть корзину"
-          >
-            ✕
-          </button>
-          <div class="cart-panel__header">
-            <h2>Корзина</h2>
-            <button class="text-btn" id="clearCartBtn" type="button">
-              Очистить
-            </button>
-          </div>
+        <div class="cart-panel__header">
+  <h2>Корзина</h2>
+
+  <button class="text-btn" id="clearCartBtn" type="button">
+    Очистить
+  </button>
+
+  <button
+    class="cart-panel__close"
+    id="closeCartBtn"
+    type="button"
+    aria-label="Закрыть корзину"
+  >
+    ✕
+  </button>
+</div>
 
           <div class="cart-items" id="cartItems">
             <div class="cart-empty">
@@ -146,8 +182,7 @@
             <div class="checkout-form__head">
               <h3>Оформление заказа</h3>
               <p>
-                Заполните контакты, и мы подтвердим заказ через VK или по
-                телефону.
+                Оставьте контактные данные, чтобы мы могли согласовать детали вашего мероприятия.
               </p>
             </div>
 
@@ -241,7 +276,7 @@
                   name="comment"
                   id="orderComment"
                   rows="4"
-                  placeholder="Например: без лука, упаковать отдельно, связаться в VK"
+                  placeholder="Например, пожелания по составу заказа, диетические ограничения, аллергии"
                 ></textarea>
               </label>
             </div>
@@ -268,8 +303,7 @@
             </div>
 
             <p class="checkout-form__note">
-              После отправки покажем подтверждение на странице, а затем можно
-              подключить отправку в VK-бота.
+             Менеджер свяжется с вами для согласования деталей мероприятия и окончательной стоимости.
             </p>
           </form>
 
@@ -297,6 +331,117 @@
         </aside>
       </div>
     </main>
+    <section class="extra-menu-section">
+  <div class="extra-menu-card">
+
+    <h2>Хотите дополнить меню?</h2>
+
+    <p>
+      Для вашего мероприятия можно также заказать
+      блюда из основного меню кафе «Разные Зёрна».
+    </p>
+
+    <p>
+      Если нужного блюда нет в каталоге,
+      укажите его в комментарии к заявке.
+      Менеджер уточнит возможность приготовления
+      и стоимость.
+    </p>
+
+    <a class="extra-menu-link"
+       href="/documents/cafe-menu.pdf"
+       target="_blank"
+       rel="noopener noreferrer">
+      Полное меню кафе ↗
+    </a>
+
+    <span class="extra-menu-note">
+      PDF · Откроется в новой вкладке
+    </span>
+
+  </div>
+</section>
+    <footer class="site-footer">
+  <div class="footer-inner">
+
+    <div class="footer-brand">
+      <img
+        src="/img/catering/brand/logo.svg"
+        alt="Разные Зёрна — инклюзивное кафе"
+        class="footer-logo"
+        loading="lazy"
+        width="190"
+        height="50"
+      />
+      <p class="footer-subtitle">
+        Инклюзивный кейтеринг
+      </p>
+      <p class="footer-mission">
+        Еда, которая объединяет людей.
+      </p>
+    </div>
+
+    <div class="footer-contacts">
+      <h3>Контакты</h3>
+
+      <p>Москва, ул. Трифоновская, 2</p>
+
+      <a href="tel:+79262139603">
+        +7 (926) 213-96-03
+      </a>
+
+      <a href="mailto:info@shkola-professii.ru">
+        info@shkola-professii.ru
+      </a>
+
+      <div class="footer-socials">
+
+  <a href="https://t.me/cafe_zerna"
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="Telegram"
+     title="Telegram">
+    <img src="/img/catering/brand/telegram.svg"
+         alt="" width="44" height="44" loading="lazy">
+  </a>
+
+  <a href="https://max.ru/id771603113930_biz"
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="MAX"
+     title="MAX">
+    <img src="/img/catering/brand/max.svg"
+         alt="" width="44" height="44" loading="lazy">
+  </a>
+
+  <a href="https://vk.ru/cafe_zerna"
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="ВКонтакте"
+     title="ВКонтакте">
+    <img src="/img/catering/brand/vk.svg"
+         alt="" width="44" height="44" loading="lazy">
+  </a>
+
+</div>
+
+      <a href="https://cafezerna.ru/"
+         target="_blank" rel="noopener noreferrer">
+        Официальный сайт кафе ↗
+      </a>
+    </div>
+
+    <div class="footer-bottom">
+      <p>
+        Сайт использует локальное хранилище
+        браузера для сохранения корзины
+        и параметров мероприятия.
+      </p>
+      <p>© 2026 Разные Зёрна</p>
+    </div>
+
+  </div>
+</footer>
     <div class="cart-overlay" id="cartOverlay" hidden></div>
 
     <div class="mobile-cart-bar">
@@ -326,14 +471,15 @@
           <p class="product-modal__category" id="modalCategory"></p>
           <h2 class="product-modal__title" id="modalTitle"></h2>
           <p class="product-modal__price" id="modalPrice"></p>
+          <p class="product-modal__description" id="modalWeight"></p>
           <p class="product-modal__description" id="modalDescription"></p>
 
-          <div class="product-modal__section">
-            <h3>Состав</h3>
+          <div class="product-modal__section" id="modalCompositionWrap">
+            <h3 id="modalCompositionTitle">Состав</h3>
             <ul class="product-list" id="modalComposition"></ul>
           </div>
 
-          <div class="product-modal__section">
+          <div class="product-modal__section" id="modalNutritionWrap">
             <h3>КБЖУ</h3>
             <div class="nutrition-grid" id="modalNutrition"></div>
           </div>
@@ -378,6 +524,22 @@
         </div>
       </div>
     </div>
+<button
+  id="scrollTopBtn"
+  class="scroll-top-btn"
+  type="button"
+  aria-label="Вернуться наверх"
+  title="Наверх"
+  hidden
+>
+  <svg width="24" height="24" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor"
+       stroke-width="2" stroke-linecap="round"
+       stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5M5 12l7-7 7 7"/>
+  </svg>
+</button>
     <script src="./app.js"></script>
+
   </body>
 </html>

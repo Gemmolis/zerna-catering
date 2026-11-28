@@ -605,6 +605,42 @@ function decreaseProductFromMenu(productId) {
   if (item) decreaseCartItem(item.id);
 }
 
+document.addEventListener("load", (event) => {
+  const img = event.target;
+
+  if (
+    img instanceof HTMLImageElement &&
+    img.matches(".menu-card__image img")
+  ) {
+    img.classList.toggle(
+      "is-portrait",
+      img.naturalHeight > img.naturalWidth
+    );
+  }
+}, true);
+
+function renderBrandPlaceholder(item) {
+  const variants = [5, 1, 4];
+
+  const hash = Array.from(String(item.id))
+    .reduce((acc, char) =>
+      (Math.imul(acc, 31) + char.charCodeAt(0)) >>> 0, 0);
+
+  const variant = variants[hash % variants.length];
+
+  return `
+    <div class="brand-placeholder brand-placeholder--${variant}">
+      <img
+        src="/img/catering/brand/brand_${variant}.webp"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      >
+      <span>Фото готовится</span>
+    </div>
+  `;
+}
+
 function renderMenu(items) {
   if (!menuGrid) return;
   if (!items.length) {
@@ -621,7 +657,9 @@ function renderMenu(items) {
         <article class="menu-card">
           ${hasBadge ? '<span class="menu-badge">Новинка</span>' : ""}
           <div class="menu-card__image">
-            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : `<div class="menu-card__placeholder" role="img" aria-label="Фото появится позже"><span class="menu-card__placeholder-icon" aria-hidden="true"></span><span class="menu-card__placeholder-text">Фото скоро</span></div>`}
+     ${item.image
+  ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">`
+  : renderBrandPlaceholder(item)}
           </div>
           <div class="menu-card__body">
             <p class="menu-card__category">${escapeHtml(item.category)}</p>
@@ -665,7 +703,7 @@ function renderAllergens(allergens = []) {
   if (!modalAllergens) return;
   if (!allergens.length) {
     modalAllergens.innerHTML =
-      '<p class="empty-text">Явные аллергены не указаны.</p>';
+      '<p class="empty-text">Информацию об аллергенах уточняйте у менеджера.</p>';
     return;
   }
   modalAllergens.innerHTML = allergens
@@ -677,25 +715,62 @@ function openProductModal(item) {
   currentModalItem = item;
   currentSelectedModifiers = [];
 
-  if (modalImage) {
-    modalImage.innerHTML = item.image
-      ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">`
-      : `<div class="product-modal__image-placeholder" role="img" aria-label="Фото появится позже"><span class="menu-card__placeholder-icon" aria-hidden="true"></span><span class="menu-card__placeholder-text">Фото скоро</span></div>`;
-  }
+if (modalImage) {
+  modalImage.innerHTML = item.image
+    ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">`
+    : renderBrandPlaceholder(item);
+}
 
   if (modalCategory) modalCategory.textContent = item.category || "";
   if (modalTitle) modalTitle.textContent = item.name || "";
-  if (modalDescription)
-    modalDescription.textContent = item.description || "Описание уточняется.";
+  if (modalDescription) {
+    const description = String(item.description || "").trim();
+    modalDescription.textContent = description;
+    modalDescription.style.display = description ? "" : "none";
+  }
+
+  const modalWeight = document.getElementById("modalWeight");
+
+  if (modalWeight) {
+    const weight = String(item.weight || "").trim();
+    modalWeight.textContent = weight ? `Вес: ${weight}` : "";
+    modalWeight.style.display = weight ? "" : "none";
+  }
   if (modalPrice) modalPrice.textContent = formatPrice(item.price || 0);
 
+  const composition = item.composition || [];
+  const compositionWrap = document.getElementById("modalCompositionWrap");
+  const compositionTitle = document.getElementById("modalCompositionTitle");
+
   if (modalComposition) {
-    modalComposition.innerHTML = (item.composition || [])
+    modalComposition.innerHTML = composition
       .map((point) => `<li>${escapeHtml(point)}</li>`)
       .join("");
   }
 
-  renderNutrition(item.nutrition || {});
+  if (compositionWrap) {
+    compositionWrap.style.display = composition.length ? "" : "none";
+  }
+
+  if (compositionTitle) {
+    compositionTitle.textContent =
+      item.category === "Сеты" ? "Состав набора" : "Состав";
+  }
+
+  const nutrition = item.nutrition || {};
+  const nutritionWrap = document.getElementById("modalNutritionWrap");
+
+  const hasNutrition = Object.values(nutrition).some(
+    (value) => value !== null &&
+      value !== undefined &&
+      !["", "—", "-", "Уточняется"].includes(String(value).trim())
+  );
+
+  if (nutritionWrap) {
+    nutritionWrap.style.display = hasNutrition ? "" : "none";
+  }
+
+  renderNutrition(nutrition);
   renderAllergens(item.allergens || []);
 
   if (modalNoteWrap && modalNote) {
@@ -887,7 +962,17 @@ document.getElementById("returnToMenuBtn")
           <div class="cart-item__top">
             <div>
               <p class="cart-item__category">${item.category}</p>
-              <h3 class="cart-item__title">${item.name}</h3>
+              <h3 class="cart-item__title">
+                <button
+                  type="button"
+                  class="cart-item__details"
+                  data-details-id="${item.id}"
+                  aria-label="Подробнее: ${escapeHtml(item.name)}"
+                >
+                  ${escapeHtml(item.name)}
+                  <span class="cart-item__info" aria-hidden="true">ⓘ</span>
+                </button>
+              </h3>
             </div>
             <button class="cart-item__remove" type="button" data-remove-id="${item.id}" aria-label="Удалить позицию">✕</button>
           </div>
@@ -978,6 +1063,24 @@ function bindMenuActions() {
 }
 
 function bindCartItemActions() {
+    cartItems.querySelectorAll("[data-details-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const cartItem = cart.find(
+        (item) => String(item.id) === button.dataset.detailsId
+      );
+
+      if (!cartItem) return;
+
+      const product = menuData.find(
+        (item) => String(item.id) ===
+          String(cartItem.originalId ?? cartItem.id)
+      );
+
+      if (product) {
+        openProductModal(product);
+      }
+    });
+  });
   const increaseButtons = document.querySelectorAll("[data-increase-id]");
   const decreaseButtons = document.querySelectorAll("[data-decrease-id]");
   const removeButtons = document.querySelectorAll("[data-remove-id]");
@@ -1356,6 +1459,18 @@ function initTelegramWebApp() {
 function initCompactHeader() {
   const header = document.querySelector(".site-header");
   if (!header) return;
+    // Синхронизация высоты шапки и панели категорий
+  function syncHeaderHeight() {
+    document.documentElement.style.setProperty(
+      "--header-height",
+      `${header.offsetHeight}px`
+    );
+  }
+
+  syncHeaderHeight();
+
+  const headerObserver = new ResizeObserver(syncHeaderHeight);
+  headerObserver.observe(header);
 
   const mobile = window.matchMedia(
     "(max-width: 768px)"
@@ -1417,3 +1532,72 @@ bindStaticActions();
 loadMenu();
 setPhoneMask();
 loadTelegramWebApp();
+/* Перетаскивание панели категорий мышью */
+
+if (categoriesList) {
+  let isDown = false;
+  let startX = 0;
+  let startScroll = 0;
+  let dragged = false;
+
+  categoriesList.addEventListener("mousedown", (event) => {
+    if (event.button !== 0) return;
+
+    isDown = true;
+    dragged = false;
+    startX = event.clientX;
+    startScroll = categoriesList.scrollLeft;
+  });
+
+  window.addEventListener("mousemove", (event) => {
+    if (!isDown) return;
+
+    const distance = event.clientX - startX;
+
+    if (Math.abs(distance) > 5) {
+      dragged = true;
+      categoriesList.classList.add("is-dragging");
+      categoriesList.scrollLeft = startScroll - distance;
+      event.preventDefault();
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    isDown = false;
+    categoriesList.classList.remove("is-dragging");
+  });
+
+  categoriesList.addEventListener("click", (event) => {
+    if (dragged) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      dragged = false;
+    }
+  }, true);
+}
+/* Возврат к началу страницы */
+
+const scrollTopBtn = document.getElementById("scrollTopBtn");
+
+if (scrollTopBtn) {
+  function updateScrollTopButton() {
+    scrollTopBtn.hidden = window.scrollY < 500;
+  }
+
+  window.addEventListener(
+    "scroll",
+    updateScrollTopButton,
+    { passive: true }
+  );
+
+  scrollTopBtn.addEventListener("click", () => {
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches ? "instant" : "smooth"
+    });
+  });
+
+  updateScrollTopButton();
+}

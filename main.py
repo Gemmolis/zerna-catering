@@ -38,11 +38,68 @@ BASE_DIR = Path(__file__).resolve().parent
 async def home_page():
     return FileResponse(BASE_DIR / "index.html")
 
+@app.get("/favicon.ico")
+async def site_favicon():
+    return FileResponse(
+        BASE_DIR / "img" / "catering" / "brand" / "favicon.png",
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
 
 @app.get("/styles.css")
 async def site_styles():
     return FileResponse(BASE_DIR / "styles.css")
 
+@app.get("/fonts/onest.woff2")
+async def site_font_onest():
+    return FileResponse(
+        BASE_DIR / "fonts" / "onest.woff2",
+        media_type="font/woff2",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
+
+
+@app.get("/fonts/open-sans-web.woff2")
+async def site_font_open_sans():
+    return FileResponse(
+        BASE_DIR / "fonts" / "open-sans-web.woff2",
+        media_type="font/woff2",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
+
+@app.get("/img/catering/brand/{filename}.svg")
+async def site_brand_svg(filename: str):
+    allowed_files = {"logo", "telegram", "max", "vk"}
+
+    if filename not in allowed_files:
+        raise HTTPException(status_code=404)
+
+    path = BASE_DIR / "img" / "catering" / "brand" / f"{filename}.svg"
+
+    if not path.is_file():
+        raise HTTPException(status_code=404)
+
+    return FileResponse(
+        path,
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
+
+@app.get("/documents/cafe-menu.pdf")
+async def cafe_menu_pdf():
+    path = BASE_DIR / "documents" / "cafe-menu.pdf"
+
+    if not path.is_file():
+        raise HTTPException(status_code=404)
+
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        headers={
+            "Cache-Control": "public, max-age=86400",
+            "Content-Disposition": "inline"
+        }
+    )
 
 @app.get("/app.js")
 async def site_script():
@@ -52,6 +109,37 @@ async def site_script():
 @app.get("/data/menu.json")
 async def site_menu():
     return FileResponse(MENU_PATH)
+
+
+@app.get("/img/catering/{category}/{filename}")
+async def catering_photo(category: str, filename: str):
+    allowed_categories = {
+        "cold-snacks",
+        "hot-snacks",
+        "sets",
+        "desserts",
+        "drinks",
+        "brand",
+        "cafe-menu",
+    }
+
+    if category not in allowed_categories:
+        raise HTTPException(status_code=404)
+
+    if not filename.lower().endswith(".webp"):
+        raise HTTPException(status_code=404)
+
+    root = (BASE_DIR / "img" / "catering").resolve()
+    path = (root / category / filename).resolve()
+
+    if not path.is_relative_to(root) or not path.is_file():
+        raise HTTPException(status_code=404)
+
+    return FileResponse(
+        path,
+        media_type="image/webp",
+        headers={"Cache-Control": "public, max-age=86400"}
+    )
 
 def load_menu_prices() -> dict[int, float]:
     """Загружает актуальные цены из каталога кейтеринга."""

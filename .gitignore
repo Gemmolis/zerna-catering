@@ -1,39 +1,68 @@
-vk_secrets.env
-.env
-.venv/
-venv/
-__pycache__/
-*.pyc
 
-# Локальный журнал заказов (персональные данные)
-data/orders_log.jsonl
-venv/
-__pycache__/
-.env
-vk_secrets.env
-*.log
-orders_log.jsonl
-
-
+# =========================================
 # Секреты и настройки
+# =========================================
 .env
 .env.*
 !.env.example
+vk_secrets.env
 
-# Python
+# =========================================
+# Python и виртуальные окружения
+# =========================================
+.venv/
+.venv-vm/
+venv/
+venvс/
 __pycache__/
 *.pyc
-.venv/
-venv/
+.pytest_cache/
 
-# Локальные базы данных
+# =========================================
+# Персональные данные и журналы
+# =========================================
+*.jsonl
+*.log
 *.db
 *.sqlite
 *.sqlite3
 
-# Локальные файлы заказов
-*.jsonl
+# =========================================
+# Резервные копии
+# =========================================
+*.bak
+/data/menu-catering.json
+/data/menu-restaurant-backup.json
+/data/menu.before-cafe.json
 
-# Системные файлы
+# =========================================
+# Временные скрипты разработки
+# =========================================
+/fix_*.py
+/add_cafe_menu.py
+/apply_brand_colors.py
+/enable_catering_photos.py
+/fill_set_composition.py
+/improve_product_modal.py
+/link_catering_photos.py
+/photo-map.json
+
+# =========================================
+# Исходники и неиспользуемые ресурсы
+# =========================================
+/Onest/
+/Open_Sans/
+/README.txt
+/img/catering/review/
+/img/catering/brand/*.PNG
+/img/*.jpg
+/fonts/manrope.woff2
+/fonts/open-sans.woff2
+/fonts/OFL.txt
+
+# =========================================
+# Локальные настройки редактора и ОС
+# =========================================
+.vscode/
 .DS_Store
 Thumbs.db
