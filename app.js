@@ -205,12 +205,14 @@ function focusEventField(fieldId) {
     const field = document.getElementById(fieldId);
     if (!field) return;
 
-    field.scrollIntoView({
+    const visibleField = field._flatpickr?.altInput || field;
+
+    visibleField.scrollIntoView({
       block: "center",
       behavior: "auto"
     });
 
-    field.focus();
+    visibleField.focus();
   });
 }
 
@@ -240,6 +242,24 @@ function initEventForm() {
     ].join("-");
 
     eventDateInput.min = todayString;
+    if (typeof window.flatpickr === "function" && window.flatpickr.l10ns.ru) {
+  window.flatpickr(eventDateInput, {
+    locale: {
+      ...window.flatpickr.l10ns.ru,
+      firstDayOfWeek: 1
+    },
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "d.m.Y",
+    minDate: todayString,
+    disableMobile: true,
+    allowInput: false,
+    onChange: function () {
+      saveEventToStorage();
+      updateEventSummary();
+    }
+  });
+}
   }
 
   eventFieldIds.forEach((id) => {

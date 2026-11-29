@@ -100,7 +100,29 @@ async def cafe_menu_pdf():
             "Content-Disposition": "inline"
         }
     )
+# ===== Календарь Flatpickr =====
 
+@app.get("/vendor/flatpickr/{filename}")
+async def flatpickr_assets(filename: str):
+    allowed_files = {
+        "flatpickr.min.js": "application/javascript",
+        "flatpickr.min.css": "text/css",
+        "ru.js": "application/javascript",
+    }
+
+    if filename not in allowed_files:
+        raise HTTPException(status_code=404)
+
+    path = BASE_DIR / "vendor" / "flatpickr" / filename
+
+    if not path.is_file():
+        raise HTTPException(status_code=404)
+
+    return FileResponse(
+        path,
+        media_type=allowed_files[filename],
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 @app.get("/app.js")
 async def site_script():
     return FileResponse(BASE_DIR / "app.js")
